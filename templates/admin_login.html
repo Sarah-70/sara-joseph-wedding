@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Admin login{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block body %}
+<main class="narrow">
+  <section class="paper-card">
+    <h2 class="script">Just for us</h2>
+    <form method="post">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn" type="submit">Log in</button>
+    </form>
+  </section>
+</main>
+{% endblock %}

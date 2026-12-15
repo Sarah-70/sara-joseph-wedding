@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · {{ cfg.COUPLE.partner1 }} &amp; {{ cfg.COUPLE.partner2 }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{{ plotly_tag | safe }}{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+{% block body %}
+<main class="admin">
+  <header class="admin-head">
+    <h1 class="script">Our dashboard</h1>
+    <div class="admin-actions">
+      <a class="btn ghost small" href="{{ url_for('index') }}" target="_blank">View site</a>
+      <a class="btn ghost small" href="{{ url_for('export_rsvps') }}">RSVPs CSV</a>
+      <a class="btn ghost small" href="{{ url_for('export_gifts') }}">Gifts CSV</a>
+      <form method="post" action="{{ url_for('admin_logout') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn small" type="submit">Log out</button>
+      </form>
+    </div>
+  </header>
+
+  {% if weak_password %}
+    <p class="warn">You're using the default password. Set the ADMIN_PASSWORD environment variable before sharing the link.</p>
+  {% endif %}
+
+  <section class="kpis">
+    <div class="kpi"><b>{{ stats.headcount }}</b><span>people coming</span></div>
+    <div class="kpi"><b>{{ stats.coming }}</b><span>accepted ({{ stats.plus_ones }} with a plus one)</span></div>
+    <div class="kpi"><b>{{ stats.declined }}</b><span>declined</span></div>
+    <div class="kpi"><b>{{ stats.no_reply if stats.no_reply is not none else '–' }}</b><span>no reply yet</span></div>
+    <div class="kpi"><b>{{ stats.dietary }}</b><span>dietary needs</span></div>
+    <div class="kpi"><b>${{ '{:,.0f}'.format(stats.gift_total) }}</b><span>gifts noted ({{ stats.gift_count }})</span></div>
+    <div class="kpi"><b>${{ '{:,.0f}'.format(stats.gift_received) }}</b><span>gifts received</span></div>
+  </section>
+  {% if not has_guest_list %}
+    <p class="sub">Add <code>data/guest_list.csv</code> to track who hasn't replied yet (see README).</p>
+  {% endif %}
+
+  <section class="chart-grid">
+    <div class="panel">{{ charts.status | safe }}</div>
+    <div class="panel">{{ charts.headcount | safe }}</div>
+    <div class="panel">{{ charts.timeline | safe }}</div>
+    <div class="panel">{{ charts.registry | safe }}</div>
+  </section>
+
+  <section id="tables" class="panel">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="t-coming">Coming ({{ coming|length }})</button>
+      <button class="tab" data-tab="t-declined">Not coming ({{ declined|length }})</button>
+      <button class="tab" data-tab="t-noreply">No reply ({{ no_reply|length }})</button>
+    </div>
+    <input class="filter" type="search" placeholder="Search names…" data-filter>
+
+    <div id="t-coming" class="tabpane">
+      <div class="table-wrap"><table>
+        <thead><tr><th>Guest</th><th>Plus one</th><th>Dietary</th><th>Song requests</th><th>Updated</th><th></th></tr></thead>
+        <tbody>
+        {% for r in coming %}
+          <tr>
+            <td><b>{{ r.name }}</b></td>
+            <td>{{ r.plus_one_name if r.plus_one else '–' }}</td>
+            <td>{{ r.dietary or '' }}{% if r.plus_one and r.plus_one_dietary %}<span class="sub">{{ r.plus_one_name }}: {{ r.plus_one_dietary }}</span>{% endif %}</td>
+            <td>{{ r.music or '' }}{% if r.plus_one and r.plus_one_music %}<span class="sub">{{ r.plus_one_name }}: {{ r.plus_one_music }}</span>{% endif %}</td>
+            <td class="date">{{ r.updated_at[:10] }}</td>
+            <td><form method="post" action="{{ url_for('admin_delete_rsvp', rid=r.id) }}" data-confirm="Delete this RSVP?">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="link-btn">Delete</button></form></td>
+          </tr>
+        {% else %}<tr><td colspan="6" class="muted">No one yet.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+
+    <div id="t-declined" class="tabpane" hidden>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Note</th><th>Updated</th><th></th></tr></thead>
+        <tbody>
+        {% for r in declined %}
+          <tr><td><b>{{ r.name }}</b></td><td>{{ r.message or '' }}</td>
+            <td class="date">{{ r.updated_at[:10] }}</td>
+            <td><form method="post" action="{{ url_for('admin_delete_rsvp', rid=r.id) }}" data-confirm="Delete this RSVP?">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="link-btn">Delete</button></form></td></tr>
+        {% else %}<tr><td colspan="4" class="muted">No one yet.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+
+    <div id="t-noreply" class="tabpane" hidden>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Household</th><th>Invited</th><th>Email</th></tr></thead>
+        <tbody>
+        {% for p in no_reply %}
+          <tr><td><b>{{ p.name }}</b></td><td>{{ p.household }}</td><td>{{ p.invited_count }}</td><td>{{ p.email }}</td></tr>
+        {% else %}<tr><td colspan="4" class="muted">{{ 'Everyone has replied!' if has_guest_list else 'Add data/guest_list.csv to see this list.' }}</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section id="gifts" class="panel">
+    <h3>Who gave a gift</h3>
+    <p class="sub">Guests tap "{{ cfg.GIFT_LINK_TEXT }}" on the registry page. Tick <b>Mark received</b> once the gift actually arrives.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Name</th><th>Where</th><th>Amount</th><th>Note</th><th>Date</th><th>Received</th><th></th></tr></thead>
+      <tbody>
+      {% for c in contributions %}
+        <tr>
+          <td><b>{{ c.name }}</b></td>
+          <td>{{ c.item_title }}</td><td>{{ '${:,.2f}'.format(c.amount) if c.amount else '–' }}</td>
+          <td>{{ c.message or '' }}</td><td class="date">{{ c.created_at[:10] }}</td>
+          <td><form method="post" action="{{ url_for('admin_toggle_gift', cid=c.id) }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="check {{ 'on' if c.verified }}" aria-pressed="{{ 'true' if c.verified else 'false' }}">{{ '✓ Received' if c.verified else 'Mark received' }}</button></form></td>
+          <td><form method="post" action="{{ url_for('admin_delete_gift', cid=c.id) }}" data-confirm="Delete this gift record?">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="link-btn">Delete</button></form></td>
+        </tr>
+      {% else %}<tr><td colspan="7" class="muted">No gifts recorded yet.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="photos" class="panel">
+    <h3>Photos on the site</h3>
+    <form method="post" action="{{ url_for('admin_upload_photos') }}" enctype="multipart/form-data" class="upload">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="file" name="photos" accept="image/*" multiple required>
+      <button class="btn small" type="submit">Upload</button>
+    </form>
+    <p class="sub">Photos show in name order. Rename files 01-..., 02-... to set the order.</p>
+    <div class="photo-grid">
+      {% for p in photos %}
+        <figure>
+          <img src="{{ url_for('static', filename='photos/' ~ p) }}" alt="" loading="lazy">
+          <figcaption>{{ p }}</figcaption>
+          <form method="post" action="{{ url_for('admin_delete_photo') }}" data-confirm="Remove {{ p }}?">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="filename" value="{{ p }}">
+            <button class="link-btn">Remove</button>
+          </form>
+        </figure>
+      {% else %}<p class="muted">No photos yet.</p>{% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}

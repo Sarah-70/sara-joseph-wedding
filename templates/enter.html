@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<main class="narrow">
+  <section class="paper-card">
+    <h2 class="script">{{ cfg.COVER.names }}</h2>
+    <p>Please enter the code from your invitation.</p>
+    <form method="post">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input name="code" required autocomplete="off" autocapitalize="characters" aria-label="Invitation code">
+      <button class="btn" type="submit">Open invitation</button>
+    </form>
+  </section>
+</main>
+{% endblock %}

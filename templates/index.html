@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% set T = cfg.RSVP_TEXT %}
+
+{% macro input_step(id, q, field, hint='', textarea=False, with_none=False, required=False, ac='off') %}
+<div class="step" data-step="{{ id }}" hidden>
+  <p class="q" data-fill>{{ q }}</p>
+  {% if textarea %}
+    <textarea data-field="{{ field }}" rows="3" maxlength="1000" placeholder="{{ hint }}"></textarea>
+  {% else %}
+    <input data-field="{{ field }}" maxlength="150" placeholder="{{ hint }}" autocomplete="{{ ac }}"
+           enterkeyhint="next" {% if required %}data-required{% endif %}>
+  {% endif %}
+  {% if with_none %}<button type="button" class="chip" data-none>{{ T.none_button }}</button>{% endif %}
+  <p class="err" role="alert" hidden></p>
+  <div class="nav">
+    <button type="button" class="link back">{{ T.back }}</button>
+    <button type="button" class="btn next">{{ T.next }}</button>
+  </div>
+</div>
+{% endmacro %}
+
+{% block body %}
+{% set c = cfg.COUPLE %}
+
+{% if cfg.OPENING_ANIMATION %}
+<div id="envelope" class="envelope-screen" role="button" tabindex="0" aria-label="Open the invitation">
+  <div class="envelope">
+    <div class="env-back"></div>
+    <div class="env-letter"><span class="script">{{ cfg.COVER.names }}</span></div>
+    <div class="env-front"></div>
+    <div class="env-flap"></div>
+    <div class="env-seal">{{ c.partner1[0] }}&amp;{{ c.partner2[0] }}</div>
+  </div>
+  <p class="tap-hint">Tap to open</p>
+</div>
+{% endif %}
+
+<main class="book">
+
+  <!-- 1. COVER: names and date inside the orchid frame -->
+  <section class="page" id="home">
+    <div class="art art-cover {{ 'no-photo' if not photos }}">
+      <img class="art-bg" src="{{ url_for('static', filename='art/cover-frame.jpg') }}" alt="" fetchpriority="high">
+      {% if photos %}
+      <div class="cover-arch">
+        {% for p in photos %}
+          <img src="{{ url_for('static', filename='photos/' ~ p) }}" alt="{{ cfg.COVER.names }}" class="{{ 'active' if loop.first }}">
+        {% endfor %}
+      </div>
+      {% endif %}
+      <div class="cover-text">
+        {% if cfg.COVER.eyebrow %}<p class="cover-eyebrow">{{ cfg.COVER.eyebrow }}</p>{% endif %}
+        <h1 class="cover-names script"><span class="fit">{{ cfg.COVER.names }}</span></h1>
+        <p class="cover-date">{{ cfg.COVER.date }}</p>
+        {% if cfg.COVER.place %}<p class="cover-place">{{ cfg.COVER.place }}</p>{% endif %}
+        {% if cfg.COVER.show_countdown %}
+          <p class="cover-count" data-date="{{ cfg.WEDDING_DATETIME_ISO }}" data-text="{{ cfg.COVER.countdown_text }}"></p>
+        {% endif %}
+      </div>
+    </div>
+    <a class="scroll-cue" href="#venue" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></a>
+  </section>
+
+  <!-- 2. VENUE -->
+  <section class="page" id="venue">
+    <div class="venue">
+      <img class="venue-img" src="{{ url_for('static', filename='art/venue.jpg') }}" alt="{{ cfg.VENUE.name }}" loading="lazy">
+      <div class="venue-card">
+        <p class="eyebrow">{{ cfg.VENUE.heading }}</p>
+        <h2 class="script venue-name">{{ cfg.VENUE.name }}</h2>
+        <p class="venue-address">{{ cfg.VENUE.address_line1 }}<br>{{ cfg.VENUE.address_line2 }}</p>
+        <a class="btn" target="_blank" rel="noopener"
+           href="https://www.google.com/maps/search/?api=1&query={{ cfg.VENUE.map_query | urlencode }}">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>
+          {{ cfg.VENUE.map_button }}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ATTIRE -->
+  <section class="page" id="attire">
+    <div class="art art-attire">
+      <img class="art-bg" src="{{ url_for('static', filename='art/attire.jpg') }}" alt="Semi-formal attire" loading="lazy">
+      {% if cfg.ATTIRE_NOTE %}<p class="attire-note">{{ cfg.ATTIRE_NOTE }}</p>{% endif %}
+    </div>
+  </section>
+
+  <!-- 4. TIMELINE (text comes from config.TIMELINE) -->
+  <section class="page" id="schedule">
+    {% if illustrated_timeline %}
+    <div class="art art-timeline" style="--tl-scale: {{ cfg.TIMELINE_TEXT_SCALE }}">
+      <img class="art-bg" src="{{ url_for('static', filename='art/timeline.jpg') }}" alt="" loading="lazy">
+      {% for label, time in cfg.TIMELINE %}
+        <div class="tl-row r{{ loop.index }}">
+          <span class="tl-label"><span class="fit">{{ label }}</span></span>
+          <span class="tl-time"><span class="fit">{{ time | ampm }}</span></span>
+        </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="art art-itinerary" style="--tl-scale: {{ cfg.TIMELINE_TEXT_SCALE }}">
+      <img class="art-bg" src="{{ url_for('static', filename='art/itinerary-blank.jpg') }}" alt="" loading="lazy">
+      <div class="art-body tl-list">
+        {% for label, time in cfg.TIMELINE %}
+          <div class="tl-item"><span class="tl-label">{{ label }}</span><span class="tl-time">{{ time | ampm }}</span></div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- 5. RSVP: one question at a time -->
+  <section class="page" id="rsvp">
+    <div class="art art-itinerary">
+      <img class="art-bg" src="{{ url_for('static', filename='art/itinerary-blank.jpg') }}" alt="" loading="lazy">
+      <div class="art-body rsvp-body">
+      {% if rsvp_open %}
+        <form id="rsvp-wizard" action="{{ url_for('rsvp') }}" novalidate
+              data-allow-plus="{{ 1 if cfg.ALLOW_PLUS_ONE else 0 }}"
+              data-submit-text="{{ T.submit }}" data-next-text="{{ T.next }}"
+              data-sending-text="{{ T.sending }}" data-error-text="{{ T.error }}"
+              data-required-text="{{ T.name_required }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+          <div class="step" data-step="start">
+            <h2 class="script rsvp-title">{{ T.title }}</h2>
+            <p class="lead">{% for line in (T.intro | fill).split('\n') %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>
+            <button type="button" class="btn big-btn" data-go="attending">{{ T.start_button }}</button>
+            <p class="tiny">{{ T.change_note }}</p>
+          </div>
+
+          <div class="step" data-step="attending" hidden>
+            <p class="q">{{ T.q_attending }}</p>
+            <div class="choices">
+              <button type="button" class="btn" data-choice="attending" data-value="yes">{{ T.yes_button }}</button>
+              <button type="button" class="btn ghost" data-choice="attending" data-value="no">{{ T.no_button }}</button>
+            </div>
+            <div class="nav"><button type="button" class="link back">{{ T.back }}</button></div>
+          </div>
+
+          {# --- declines --- #}
+          {{ input_step('name_no', T.q_name_decline, 'name', T.name_hint, required=True, ac='name') }}
+          {{ input_step('note_no', T.q_note_decline, 'message', '', textarea=True) }}
+
+          {# --- accepts --- #}
+          {{ input_step('name', T.q_name, 'name', T.name_hint, required=True, ac='name') }}
+          <div class="step" data-step="plus_one" hidden>
+            <p class="q">{{ T.q_plus_one }}</p>
+            <div class="choices">
+              <button type="button" class="btn" data-choice="plus_one" data-value="yes">{{ T.plus_one_yes }}</button>
+              <button type="button" class="btn ghost" data-choice="plus_one" data-value="no">{{ T.plus_one_no }}</button>
+            </div>
+            <div class="nav"><button type="button" class="link back">{{ T.back }}</button></div>
+          </div>
+          {{ input_step('plus_one_name', T.q_plus_one_name, 'plus_one_name', '', required=True) }}
+          {{ input_step('dietary', T.q_dietary, 'dietary', T.dietary_hint, with_none=True) }}
+          {{ input_step('plus_one_dietary', T.q_plus_one_dietary, 'plus_one_dietary', T.dietary_hint, with_none=True) }}
+          {{ input_step('music', T.q_music, 'music', T.music_hint) }}
+          {{ input_step('plus_one_music', T.q_plus_one_music, 'plus_one_music', T.music_hint) }}
+
+          <div class="step done" data-step="done_yes" hidden>
+            <h2 class="script rsvp-title">{{ T.accept_title }}</h2>
+            <p class="lead" data-fill>{{ T.accept_message }}</p>
+            <a class="btn" href="#registry" data-to-registry>{{ T.to_registry }}</a>
+          </div>
+          <div class="step done" data-step="done_no" hidden>
+            <h2 class="script rsvp-title">{{ T.decline_title }}</h2>
+            <p class="lead" data-fill>{{ T.decline_message }}</p>
+          </div>
+        </form>
+      {% else %}
+        <div class="step">
+          <h2 class="script rsvp-title">{{ T.title }}</h2>
+          <p class="lead">{{ T.closed }}</p>
+        </div>
+      {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. REGISTRY -->
+  <section class="page" id="registry">
+    <div class="art art-registry">
+      <img class="art-bg" src="{{ url_for('static', filename='art/registry.jpg') }}" alt="Our wedding registry" loading="lazy">
+      <div class="art-body registry-body">
+        {% for r in cfg.REGISTRY_LINKS %}
+          <a class="reg-link" href="{{ r.url }}" target="_blank" rel="noopener">
+            <span class="reg-label">{{ r.label }}</span>
+            {% if r.note %}<span class="reg-note">{{ r.note }}</span>{% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+    <button type="button" class="btn ghost gift-open">{{ cfg.GIFT_LINK_TEXT }}</button>
+    <footer class="footer"><p class="script">{{ cfg.COVER.names }}</p><p>{{ cfg.COVER.date }}</p></footer>
+  </section>
+</main>
+
+{% set G = cfg.GIFT_FORM_TEXT %}
+<dialog id="gift-dialog" class="sheet" aria-labelledby="gift-title">
+  <button type="button" class="sheet-close" aria-label="Close">&times;</button>
+  <form id="gift-form" action="{{ url_for('gift') }}" novalidate>
+    <h3 id="gift-title" class="script">{{ G.title }}</h3>
+    <p class="tiny">{{ G.intro }}</p>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label>{{ G.name }}<input name="name" required maxlength="100" autocomplete="name"></label>
+    <label>{{ G.where }}
+      <select name="item_id">{% for r in cfg.REGISTRY_LINKS %}<option value="{{ r.id }}">{{ r.label }}</option>{% endfor %}</select>
+    </label>
+    <label>{{ G.amount }}<input name="amount" inputmode="decimal" placeholder="0"></label>
+    <label>{{ G.note }}<textarea name="message" rows="2" maxlength="1000"></textarea></label>
+    <p class="err" role="alert" hidden></p>
+    <button class="btn" type="submit">{{ G.submit }}</button>
+  </form>
+  <div class="gift-thanks" hidden><p class="script big-script">{{ G.thanks }}</p></div>
+</dialog>
+
+<nav class="tabbar" aria-label="Pages">
+  <a href="#home" class="active"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg>Home</a>
+  <a href="#venue"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>Venue</a>
+  <a href="#attire"><svg viewBox="0 0 24 24"><path d="M9 3l3 3 3-3 4 3-2 4h-2v11H9V10H7L5 6z"/></svg>Attire</a>
+  <a href="#schedule"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2 M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg>Schedule</a>
+  <a href="#rsvp"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3z M3 6l9 7 9-7"/></svg>RSVP</a>
+  <a href="#registry"><svg viewBox="0 0 24 24"><path d="M4 11h16v10H4z M3 7h18v4H3z M12 7v14 M12 7c-2-4-6-4-6-1.5S10 7 12 7c2 0 6-.5 6-1.5S14 3 12 7z"/></svg>Registry</a>
+</nav>
+{% endblock %}
