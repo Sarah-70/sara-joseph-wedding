@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 324">
+<defs>
+<linearGradient id="petal" x2=".9" y2=".4"><stop stop-color="#330f29"/><stop offset=".55" stop-color="#843965"/><stop offset="1" stop-color="#ce93ac"/></linearGradient>
+<linearGradient id="fold"><stop stop-color="#aa6086"/><stop offset=".6" stop-color="#541639"/><stop offset="1" stop-color="#280c23"/></linearGradient>
+<g id="flower">
+<path d="M0 0Q-8 85 19 250" fill="none" stroke="#837346" stroke-width="4"/>
+<path d="M0 6C-42-36 -59-30 -18-75Q8-100 4-134C47-85 60-23 0 6" fill="url(#petal)"/>
+<path d="M-37-45Q-12-81 39-52Q26-18 0 0" fill="#3d0e2e"/>
+<path d="M0-28Q-17-97 -9-92Q-4-95 10-30" fill="#dca75b"/>
+<path d="M0 8C-12-21-46-24-38-52C-20-26 19-34 39-54Q29-16 0 8" fill="url(#fold)"/>
+</g></defs>
+<rect width="300" height="324" fill="#e9dbcf"/>
+<circle cx="150" cy="160" r="124" fill="#f6ebe0"/>
+<use href="#flower" transform="translate(167 163) rotate(11)"/>
+<use href="#flower" transform="translate(95 209) rotate(-24) scale(.94)"/>
+<use href="#flower" transform="translate(203 246) rotate(33) scale(.84)"/>
+</svg>

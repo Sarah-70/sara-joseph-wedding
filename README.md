@@ -1,112 +1,23 @@
-# Sara & Joseph wedding app
+# Sara & Joseph • Wedding website
+Use Python 3.11 or newer. Extract the ZIP. Open a terminal in the folder containing app.py. On Windows run
 
-A phone-first wedding website in Python (Flask), built on your embroidered artwork.
+    py -m pip install -r requirements.txt
+    py app.py
 
-**Guests swipe through six pages:**
-1. **Cover.** Your names and date inside the orchid frame, with your photo in a gold arch.
-2. **Venue.** The mansion, the address and an "Open in Maps" button.
-3. **Attire.** The semi-formal card, with your sentence written under the figures.
-4. **Schedule.** The illustrated timeline. The words and times come from `config.py`.
-5. **RSVP.** One question at a time:
-   - Declines: name, an optional note, then a kind message.
-   - Accepts: name, plus one (yes/no), the guest's name, dietary needs for each person, a song for each person, then on to the registry.
-6. **Registry.** Your registry links, plus "Sent a gift? Let us know".
+On macOS or Linux replace py with python3. Enter a long private password at the prompt (typing is invisible). Visit http://127.0.0.1:8080/admin and add one invitation per line, leaving plus-ones for guests to enter. Expand a name and preview the invitation. Use unique names for guests with identical names. The general invitation is at http://127.0.0.1:8080/. Stop with Ctrl+C. Each restart signs you out and prompts for a new password unless ADMIN_PASSWORD is set.
 
-**Only you see `/admin`:** charts (coming / not coming / no reply, headcount with plus-ones, replies over time, registry totals), every answer in a searchable table, gifts with a "Mark received" button, photo upload and CSV export.
+## Customize
+Edit invitation.py and restart. Add JPG, PNG or WebP images to static/photos in alphabetical order. They rotate every five seconds unless reduced motion is enabled. Center portraits work best. Only use photos you want public. Remove location metadata first. Change colors and spacing in static/invite.css and layout in templates/invite.html.
+Set registry_url to an external HTTPS registry. Check its transaction history and manually enter received gifts in the dashboard. No payment processing or automatic reconciliation is included.
 
----
+## Before inviting anyone
+Local links work only on your computer. Deploy on a Python host with persistent storage, one running instance, and HTTPS. Install requirements.txt and run python app.py. Set HOST=0.0.0.0, HTTPS=1, DATA_DIR to a private persistent disk directory and ADMIN_PASSWORD to a strong unique secret through the host's secret settings. PORT defaults to 8080. Enforce HTTPS, limit login attempts at the proxy and disable request path logging because links contain private tokens. Back up wedding.db securely while stopped. Never put the database in static or publish it with the source.
+Open /admin on your public domain before copying links. Send each guest only their own link. Anyone who receives a forwarded link can read and change that guest's reply. Replace a compromised link in the dashboard. The general invitation and photos are public. Test with a sample guest before using real data.
+Run python test_app.py for isolated checks using a temporary database.
 
-## 1. Run it on your computer (Windows)
+## Embroidered edition
+The RSVP button appears on personal links. Preview one from the dashboard to test the complete flow. Each invitation permits one optional companion. Declining saves immediately under the invited name. Accepting saves on the last step and scrolls to the registry. A new response replaces the previous answers. Only share a link with the intended guest.
+Edit the five timeline pairs in invitation.py, keeping short labels and times to fit the embroidered icons. Edit rsvp, attire and registry_url in the same file. Restart after changes. To upgrade, stop the old app, back up private/wedding.db, then copy it into the new private folder before launching.
 
-```powershell
-cd wedding-app
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-$env:ADMIN_PASSWORD="pick-a-strong-password"
-python app.py
-```
-
-Guest site: http://127.0.0.1:5000. Your dashboard: http://127.0.0.1:5000/admin.
-
-To try it on your phone, keep it running and open `http://<your-computer-IP>:5000` on the same Wi-Fi (`ipconfig` shows the IP).
-
-## 2. Change the words
-
-Everything is in **`config.py`**. Save, then restart the app.
-
-| What | Setting |
-|---|---|
-| Names, date, place, countdown | `COVER` |
-| Venue name, address, map | `VENUE` |
-| Sentence under the attire card | `ATTIRE_NOTE` |
-| Timeline words and times | `TIMELINE` (5 rows match the 5 pictures) |
-| Timeline text size | `TIMELINE_TEXT_SCALE` |
-| Every RSVP question, button and message | `RSVP_TEXT` |
-| RSVP deadline, plus-ones on/off | `RSVP_DEADLINE`, `RSVP_DEADLINE_TEXT`, `ALLOW_PLUS_ONE` |
-| Registry links | `REGISTRY_LINKS` (up to 3 fit on the card) |
-| Gift form wording | `GIFT_LINK_TEXT`, `GIFT_FORM_TEXT` |
-
-In the RSVP text, `{name}` becomes the guest's first name and `{plus_one}` becomes their guest's first name.
-
-The timeline writing is drawn by the site in the card's font (Cormorant Garamond italic). The original text was removed from the picture, so whatever you type in `TIMELINE` appears in the same place. Long words shrink automatically to fit. If you use more or fewer than 5 rows, a plain version of the card is used, because the 5 pictures cannot move.
-
-## 3. Photos
-
-- **Cover photo:** files in `static/photos/` show inside the arch. Add more and they rotate every 5 seconds. Upload them from `/admin` or copy them into the folder. Files show in name order (`01-…`, `02-…`).
-- **Artwork:** the embroidered cards are in `static/art/`. To swap one, keep the same file name and shape.
-
-## 4. Preview the dashboard with fake guests
-
-```powershell
-python seed_demo.py
-$env:DB_PATH="data/demo.db"; $env:GUEST_LIST_PATH="data/demo_guest_list.csv"; python app.py
-```
-
-This uses a separate demo database. Close PowerShell to go back to your real data.
-
-## 5. Track who hasn't replied (optional)
-
-Copy `data/guest_list.example.csv` to `data/guest_list.csv` and list your invitations (`name, household, invited_count, email`). A reply matches when the RSVP name or plus-one name equals `name` or `household`. Capitals, spaces and punctuation are ignored. Anyone unmatched shows under **No reply**.
-
-## 6. Registry and payments
-
-The site does not take payments. Guests use your Zola, Venmo or other links, then tap **Sent a gift? Let us know**. That entry appears on your dashboard. Tick **Mark received** once the gift arrives.
-
-## 7. Privacy
-
-| Environment variable | What it does |
-|---|---|
-| `ADMIN_PASSWORD` | Your dashboard password. The dashboard warns you while it is `change-me`. |
-| `SECRET_KEY` | Any long random text: `python -c "import secrets; print(secrets.token_hex(32))"` |
-| `GUEST_ACCESS_CODE` | Optional. Guests must type this code (e.g. `JUNE27`) before seeing the site. |
-
-Guests never see other guests' answers or gifts.
-
-## 8. Put it online
-
-Netlify hosts static sites only, so it cannot run this Python app. Use a Python host such as PythonAnywhere or Render, on a plan with a **persistent disk** (replies are saved in `data/wedding.db`).
-
-1. Push this folder to your private GitHub repo. `.gitignore` keeps the database and guest list out.
-2. Create a Python/Flask web app on the host from the repo and install `requirements.txt`.
-3. Set `ADMIN_PASSWORD` and `SECRET_KEY` (and `GUEST_ACCESS_CODE` if wanted).
-4. Start command, if asked: `gunicorn app:app`.
-
-Download the CSVs from `/admin` now and then as a backup.
-
-## Files
-
-```
-config.py            all wording, dates, links and colors
-app.py               pages, saving replies, admin
-charts.py            dashboard charts (Plotly)
-seed_demo.py         fake data for previewing the dashboard
-templates/index.html the six guest pages and the RSVP steps
-templates/admin.html your dashboard
-static/style.css     where text sits on each artwork, look and feel
-static/app.js        RSVP steps, envelope, photo rotation, text fitting
-static/art/          embroidered artwork (timeline text removed)
-static/photos/       cover photos
-static/fonts/        Cormorant Garamond and Pinyon Script (free OFL fonts)
-data/                database and guest list (private, not in Git)
-```
+## Portrait edition
+The cover starts with the embroidered portrait. Extra album images crossfade when motion is enabled. The names and date are live text. The invitation opens by scrolling to the venue. Reduced motion preferences disable movement. Change animation timing in static/invite.css. The floral frame surrounds the RSVP.

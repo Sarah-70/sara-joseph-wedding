@@ -1,0 +1,46 @@
+{% extends 'base.html' %}{% block body %}
+<main id="home">
+<header>
+<div class="album">
+<img src="/static/art/couple.png" alt="{{w.names}} seated beneath embroidered arches" width="1024" height="1536">
+{% for photo in photos %}<img hidden src="{{url_for('static',filename='photos/'+photo)}}" alt="{{w.names}}">{% endfor %}</div>
+<div><small>THE WEDDING OF</small><h1>{% for part in w.names.split(" & ") %}{{part}}{% if not loop.last %}<b>&amp;</b>{% endif %}{% endfor %}</h1>
+<time>{{day.strftime('%A, %B')}} {{day.day}}, {{day.year}}</time></div>
+<a class="enter" href="#place">Open invitation <span>⌄</span></a>
+</header>
+<nav><a href="#home">Invitation</a><a href="#place">Venue</a><a href="#day">Timeline</a><a href="#reply">RSVP</a></nav><section id="place">
+<img src="/static/art/mansion.png" alt="The terrace at Rollins Mansion" width="1446" height="1087">
+<h2>{{w.venue}}</h2>
+<p>{{w.address}}<br>{{w.city}}</p>
+<a class="button" href="https://www.google.com/maps/search/?api=1&query={{(w.venue+' '+w.address+' '+w.city)|urlencode}}" target="_blank" rel="noopener">Open in Maps ↗</a>
+</section>
+<div class="dress"><div role="img" aria-label="Semi-Formal Attire"></div><p>{{w.attire}}</p><div role="img" aria-label="Examples of semi-formal outfits"></div></div>
+<section id="day"><h2>{{w.timeline_title}}</h2>
+<div class="rows">{% for label,timing in w.timeline %}<div class="row"><i>{{label}}</i><span>{{timing}}</span></div>{% endfor %}</div></section>
+<section id="reply">
+{% if guest %}
+{% if guest.status!='Coming' %}<h2>{{guest.name}}</h2>{% endif %}
+{% if guest.status=='Declined' %}<p>{{r.declined}}</p>{% elif guest.status=='Pending' %}<p>{{w.message}}</p>{% endif %}
+<button id="start">{{r.open if guest.status=='Pending' else r.edit}}</button>
+<dialog aria-label="RSVP"><button id="close" aria-label="Close">×</button>
+<form method="post">{{form('reply')}}
+<input type="hidden" name="reply"><input type="hidden" name="plus">
+{% for field,key in [('reply','question'),('fullname','name'),('plus','plus'),('companion','companion'),('food','food'),('food2','food2'),('music','music'),('music2','music2')] %}
+<div data-step="{{field}}" hidden><small>RSVP · {{w.names}}</small>
+<h3 tabindex="-1" id="q{{field}}">{{r[key]}}</h3>
+{% if field in ['reply','plus'] %}
+{% for val,txt in ([('Coming',r.yes),('Declined',r.no)] if field=='reply' else [('yes',r.together),('no',r.solo)]) %}
+<button type="button" data-choice="{{val}}">{{txt}}</button>
+{% endfor %}
+{% else %}
+<input aria-labelledby="q{{field}}" name="{{field}}" maxlength="300" value="{{guest[field]}}" {% if field in ['fullname','companion'] %}required pattern=".*\S.*"{% else %}placeholder="{{r.optional}}"{% endif %}>
+<button type="submit">{{r.next}}</button>
+{% endif %}</div>{% endfor %}
+<button id="back" type="button">{{r.back}}</button><span hidden id="save">{{r.save}}</span></form></dialog>
+{% else %}<h2>Kindly RSVP</h2><p>{{r.private}}</p>{% endif %}</section>
+{% if not guest or guest.status!='Declined' %}
+<div id="gifts">{% if guest and guest.status=='Coming' %}<p role="status">{{r.accepted}}</p>{% endif %}
+<div class="gift" role="group" aria-label="Our Wedding Registry. Your presence at our wedding is the greatest gift.">
+{% if w.registry_url.startswith('https://') %}<a class="button" href="{{w.registry_url}}" target="_blank" rel="noopener">{{w.registry_label}}</a>{% else %}<em>{{w.registry_pending}}</em>{% endif %}</div></div>
+{% endif %}
+</main>{% endblock %}
