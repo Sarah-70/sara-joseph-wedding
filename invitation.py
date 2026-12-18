@@ -31,7 +31,7 @@ timeline = [
 
 # Dress code: shown in the space between the mansion and the guests
 attire_title = "Semi-Formal"
-attire_lines = ["Midi or maxi dresses", "Suits or dress shirts", "Dress up and feel comfortable"]  # the last line is shown in script
+attire_lines = ["Midi or Maxi dresses", "Suits or dress shirts", "Dress up and feel comfortable"]  # the last line is shown in script
 
 # Registry
 registry_url = ""  # Paste an https:// registry link between the quotes.
