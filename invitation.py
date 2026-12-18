@@ -13,7 +13,6 @@ open_button = "Open invitation"
 
 # Second page (embroidery hoop)
 together = "Together with our families"
-tying = "are tying the knot"
 
 # Timeline: (title, time, short line). Five rows match the five embroidered icons.
 timeline_title = "Order of the Day"
@@ -27,7 +26,7 @@ timeline = [
 
 # Dress code: shown in the space between the mansion and the guests
 attire_title = "Semi-Formal"
-attire_lines = ["Cocktail or midi dresses · Suits or blazers", "Ties optional"]
+attire_lines = ["Midi or maxi dresses · Suits or dress shirts", "Dress up and feel comfortable"]
 
 # Registry
 registry_url = ""  # Paste an https:// registry link between the quotes.
