@@ -1,46 +1,146 @@
-{% extends 'base.html' %}{% block body %}
-<main id="home">
-<header>
-<div class="album">
-<img src="/static/art/couple.png" alt="{{w.names}} seated beneath embroidered arches" width="1024" height="1536">
-{% for photo in photos %}<img hidden src="{{url_for('static',filename='photos/'+photo)}}" alt="{{w.names}}">{% endfor %}</div>
-<div><small>THE WEDDING OF</small><h1>{% for part in w.names.split(" & ") %}{{part}}{% if not loop.last %}<b>&amp;</b>{% endif %}{% endfor %}</h1>
-<time>{{day.strftime('%A, %B')}} {{day.day}}, {{day.year}}</time></div>
-<a class="enter" href="#place">Open invitation <span>⌄</span></a>
-</header>
-<nav><a href="#home">Invitation</a><a href="#place">Venue</a><a href="#day">Timeline</a><a href="#reply">RSVP</a></nav><section id="place">
-<img src="/static/art/mansion.png" alt="The terrace at Rollins Mansion" width="1446" height="1087">
-<h2>{{w.venue}}</h2>
-<p>{{w.address}}<br>{{w.city}}</p>
-<a class="button" href="https://www.google.com/maps/search/?api=1&query={{(w.venue+' '+w.address+' '+w.city)|urlencode}}" target="_blank" rel="noopener">Open in Maps ↗</a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ w.names }}</title>
+<meta name="theme-color" content="#f5ecdf">
+<link rel="preload" href="/static/fonts/parisienne-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/wedding.css">
+<script defer src="/static/wedding.js"></script>
+</head>
+{% set parts = w.names.split(' & ') %}
+{% set n1 = parts[0] %}{% set n2 = parts[1] if parts|length > 1 else '' %}
+{% set nice_date = day.strftime('%B') ~ ' ' ~ day.day ~ ', ' ~ day.year %}
+{% set full_date = day.strftime('%A, %B') ~ ' ' ~ day.day ~ ', ' ~ day.year %}
+<body class="locked">
+
+<div id="cover" role="dialog" aria-label="Wedding invitation">
+ <div class="cv" id="cv" tabindex="0" role="button" aria-label="{{ w.open_button }}">
+  <div class="fr"></div>
+  <div class="tx">
+   <div class="l1">{{ w.invited }}</div>
+   <div class="nm n1">{{ n1 }}</div><div class="amp">and</div><div class="nm n2">{{ n2 }}</div>
+   <div class="rule"></div>
+   <div class="dt">{{ nice_date }}</div>
+   <div class="pl">{{ w.venue }} · {{ w.city.split(',')[0] }}</div>
+   <div class="op">{{ w.open_button }}</div>
+  </div>
+ </div>
+</div>
+
+<section id="us" class="band">
+ <div class="wrap">
+  <div class="hang"><span class="thr"></span>
+   <svg class="bow" viewBox="0 0 34 14" aria-hidden="true"><path d="M17 7C12 0 3 1 3 7s9 7 14 0c5 7 14 6 14 0S22 0 17 7z" fill="#6b1d33"/></svg>
+   <div class="hoop"><span class="clamp"></span><div class="fab">
+    <img src="/static/img/couple.webp" alt="Embroidered portrait of {{ w.names }}">
+    {% for photo in photos %}<img class="ab" src="{{ url_for('static', filename='photos/' + photo) }}" alt="{{ w.names }}" loading="lazy">{% endfor %}
+   </div></div>
+  </div>
+  <svg class="knot" viewBox="0 0 400 130" role="img" aria-label="{{ w.names }}">
+   <text x="148" y="86" text-anchor="end">{{ n1 }}</text>
+   <path pathLength="1" d="M150 94C168 102 182 102 190 90C200 74 196 54 184 56C170 58 176 84 200 90C224 96 232 60 218 56C204 52 200 76 212 88C222 98 236 100 254 94"/>
+   <text class="t2" x="256" y="86" text-anchor="start">{{ n2 }}</text>
+  </svg>
+  <div class="us-t">
+   <p class="sub">{{ w.tying }}</p>
+   <p class="when">{{ full_date }}</p>
+   <p class="where">{{ w.venue }} · {{ w.city }}</p>
+   <div class="count" id="count" data-when="{{ w.date }}T{{ w.ceremony_time }}:00-05:00" aria-label="Countdown to the ceremony">
+    <div><span id="cd-d">0</span><small>days</small></div><div><span id="cd-h">0</span><small>hours</small></div><div><span id="cd-m">0</span><small>minutes</small></div><div><span id="cd-s">0</span><small>seconds</small></div>
+   </div>
+   <a class="btn" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text={{ (w.names ~ ' Wedding')|urlencode }}&amp;dates={{ w.date|replace('-','') }}T160000/{{ w.date|replace('-','') }}T223000&amp;ctz=America/Chicago&amp;location={{ (w.venue ~ ', ' ~ w.address ~ ', ' ~ w.city)|urlencode }}" target="_blank" rel="noopener">Add to my calendar</a>
+  </div>
+ </div>
 </section>
-<div class="dress"><div role="img" aria-label="Semi-Formal Attire"></div><p>{{w.attire}}</p><div role="img" aria-label="Examples of semi-formal outfits"></div></div>
-<section id="day"><h2>{{w.timeline_title}}</h2>
-<div class="rows">{% for label,timing in w.timeline %}<div class="row"><i>{{label}}</i><span>{{timing}}</span></div>{% endfor %}</div></section>
-<section id="reply">
+
+<section id="venue" class="band">
+ <div class="wrap">
+  <p class="kick rv">Where we celebrate</p>
+  <h2 class="rv">The Venue</h2>
+  <img class="sprig rv" src="/static/img/sprig.webp" alt="">
+  <div class="frame rv"><img src="/static/img/mansion.webp" alt="Embroidered view of {{ w.venue }} with its terrace, lawn and gardens" loading="lazy"></div>
+  <div class="place rv">
+   <h3>{{ w.venue }}</h3>
+   <address>{{ w.address }}, {{ w.city }}</address>
+   <a class="btn solid" href="https://www.google.com/maps/search/?api=1&amp;query={{ (w.venue ~ ' ' ~ w.address ~ ' ' ~ w.city)|urlencode }}" target="_blank" rel="noopener">Open in Google Maps</a>
+  </div>
+ </div>
+</section>
+
+<section id="day" class="band">
+ <div class="wrap">
+  <p class="kick rv">{{ day.strftime('%A, %B') }} {{ day.day }}</p>
+  <h2 class="rv">{{ w.timeline_title }}</h2>
+  <img class="sprig rv" src="/static/img/sprig.webp" alt="">
+  <ol class="tl">
+   {% set icons = ['arrival','ceremony','cocktail','dinner','reception'] %}
+   {% for title, timing, line in w.timeline %}
+   <li class="rv"><img src="/static/img/i-{{ icons[loop.index0 % 5] }}.webp" alt="" loading="lazy"><div><h3>{{ title }}</h3><p>{{ line }}</p></div><time>{% set t = timing.split(' – ') %}{% if t|length == 2 %}{{ t[0] }} {{ t[1].split(' ')[-1] }}<small>to {{ t[1].rsplit(' ', 1)[0] }}</small>{% else %}{{ timing }}{% endif %}</time></li>
+   {% endfor %}
+  </ol>
+ </div>
+</section>
+
+<section id="attire" class="band">
+ <div class="wrap">
+  <p class="kick rv">What to wear</p>
+  <h2 class="rv">Dress Code</h2>
+  <img class="sprig rv" src="/static/img/sprig.webp" alt="">
+  <div class="attire rv"><img src="/static/img/attire.webp" alt="Embroidered illustration of dressed-up guests in front of {{ w.venue }}" loading="lazy">
+   <div class="on"><b>{{ w.attire_title }}</b><span>{% for line in w.attire_lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</span></div></div>
+ </div>
+</section>
+
+<section id="rsvp" class="band">
+ <div class="wrap">
+  <p class="kick rv">{{ r.kick }}</p>
+  <h2 class="rv">RSVP</h2>
+  <img class="sprig rv" src="/static/img/sprig.webp" alt="">
+  <div class="rcard rv" {% if guest %}id="rcard" role="button" tabindex="0" aria-label="{{ r.open }}"{% endif %}><img src="/static/img/rsvp.webp" alt="" loading="lazy"><div class="on"><b>{{ r.card }}</b><span>{{ r.deadline }}</span></div></div>
+  <div class="rgo rv">
+   {% if guest %}
+    {% if guest.status == 'Coming' %}<p class="rstat">{{ r.accepted }}</p>
+    {% elif guest.status == 'Declined' %}<p class="rstat">{{ r.declined }}</p>
+    {% else %}<p>{{ r.intro }}</p>{% endif %}
+    <button class="btn solid" type="button" id="rstart">{{ r.open if guest.status == 'Pending' else r.edit }}</button>
+   {% else %}
+    <p>{{ r.private }}</p>
+   {% endif %}
+  </div>
+ </div>
+</section>
+
+<section id="gifts" class="band">
+ <div class="wrap">
+  <p class="kick rv">With gratitude</p>
+  <h2 class="rv">Registry &amp; Gifts</h2>
+  <img class="sprig rv" src="/static/img/sprig.webp" alt="">
+  <div class="gcard rv"><img src="/static/img/gifts.webp" alt="Embroidered arch framed with calla lilies, orchids and lavender" loading="lazy"><div class="on"><b>Your presence</b><p>is the greatest gift<br>we could ask for</p></div></div>
+  <div class="gtext rv">
+   {% if w.registry_url.startswith('https://') %}<p>{{ w.registry_note }}</p><a class="btn" href="{{ w.registry_url }}" target="_blank" rel="noopener">{{ w.registry_label }}</a>
+   {% else %}<p>{{ w.registry_pending }}</p>{% endif %}
+  </div>
+ </div>
+</section>
+<footer><img class="sprig" src="/static/img/sprig.webp" alt=""><b>{{ w.names }}</b><span>{{ nice_date }} · {{ w.city.split(',')[0] }}</span></footer>
+
+<nav class="nav" aria-label="Sections"><div>
+ <a href="#us" class="on">Us</a><a href="#venue">Venue</a><a href="#day">Day</a><a href="#attire">Attire</a><a href="#rsvp">RSVP</a><a href="#gifts">Gifts</a>
+</div></nav>
+
 {% if guest %}
-{% if guest.status!='Coming' %}<h2>{{guest.name}}</h2>{% endif %}
-{% if guest.status=='Declined' %}<p>{{r.declined}}</p>{% elif guest.status=='Pending' %}<p>{{w.message}}</p>{% endif %}
-<button id="start">{{r.open if guest.status=='Pending' else r.edit}}</button>
-<dialog aria-label="RSVP"><button id="close" aria-label="Close">×</button>
-<form method="post">{{form('reply')}}
-<input type="hidden" name="reply"><input type="hidden" name="plus">
-{% for field,key in [('reply','question'),('fullname','name'),('plus','plus'),('companion','companion'),('food','food'),('food2','food2'),('music','music'),('music2','music2')] %}
-<div data-step="{{field}}" hidden><small>RSVP · {{w.names}}</small>
-<h3 tabindex="-1" id="q{{field}}">{{r[key]}}</h3>
-{% if field in ['reply','plus'] %}
-{% for val,txt in ([('Coming',r.yes),('Declined',r.no)] if field=='reply' else [('yes',r.together),('no',r.solo)]) %}
-<button type="button" data-choice="{{val}}">{{txt}}</button>
-{% endfor %}
-{% else %}
-<input aria-labelledby="q{{field}}" name="{{field}}" maxlength="300" value="{{guest[field]}}" {% if field in ['fullname','companion'] %}required pattern=".*\S.*"{% else %}placeholder="{{r.optional}}"{% endif %}>
-<button type="submit">{{r.next}}</button>
-{% endif %}</div>{% endfor %}
-<button id="back" type="button">{{r.back}}</button><span hidden id="save">{{r.save}}</span></form></dialog>
-{% else %}<h2>Kindly RSVP</h2><p>{{r.private}}</p>{% endif %}</section>
-{% if not guest or guest.status!='Declined' %}
-<div id="gifts">{% if guest and guest.status=='Coming' %}<p role="status">{{r.accepted}}</p>{% endif %}
-<div class="gift" role="group" aria-label="Our Wedding Registry. Your presence at our wedding is the greatest gift.">
-{% if w.registry_url.startswith('https://') %}<a class="button" href="{{w.registry_url}}" target="_blank" rel="noopener">{{w.registry_label}}</a>{% else %}<em>{{w.registry_pending}}</em>{% endif %}</div></div>
+<div id="flow" role="dialog" aria-modal="true" aria-label="RSVP" data-csrf="{{ session.csrf }}">
+ <button class="fx" id="fclose" type="button" aria-label="Close RSVP"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15" stroke="#6b1d33" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+ <div class="fc"><div class="fin">
+  <div class="prog"><span class="tr"><i id="pbar" style="width:0"></i></span><span id="pnum"></span></div>
+  <div class="q" id="q" aria-live="polite"></div>
+ </div></div>
+</div>
+<script type="application/json" id="words">{{ r|tojson }}</script>
+<script type="application/json" id="answers">{{ dict(invited=guest.name, status=guest.status, fullname=guest.fullname, companion=guest.companion, food=guest.food, food2=guest.food2, music=guest.music, music2=guest.music2)|tojson }}</script>
 {% endif %}
-</main>{% endblock %}
+</body>
+</html>
