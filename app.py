@@ -83,7 +83,8 @@ def home(token=None):
              answer('music'),answer('music2') if pair else '',token))
         g.db.commit()
         return redirect(request.path+'#rsvp')
-    return render_template('invite.html',w=info,day=date.fromisoformat(info.date),guest=guest,r=info.rsvp,
+    v=int(max((root/'static'/f).stat().st_mtime for f in ('wedding.css','wedding.js')))
+    return render_template('invite.html',w=info,v=v,day=date.fromisoformat(info.date),guest=guest,r=info.rsvp,
         thanks=session.pop('thanks',None) if not token else None,
         photos=sorted(p.name for p in (root/'static/photos').glob('*') if p.suffix.lower() in ['.jpg','.jpeg','.webp','.png']))
 

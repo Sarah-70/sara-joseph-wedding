@@ -15,8 +15,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/static/fonts/parisienne-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/wedding.css">
-<script defer src="/static/wedding.js"></script>
+<link rel="stylesheet" href="/static/wedding.css?v={{ v }}">
+<script defer src="/static/wedding.js?v={{ v }}"></script>
 </head>
 {% set parts = w.names.split(' & ') %}
 {% set n1 = parts[0] %}{% set n2 = parts[1] if parts|length > 1 else '' %}
