@@ -102,10 +102,15 @@ h2{font:italic 400 clamp(34px,9.4vw,44px)/1.1 var(--disp);color:var(--wine);marg
 @media(max-width:380px){.tl li{grid-template-columns:64px minmax(0,1fr) auto;gap:4px 10px}.tl img{width:64px;height:50px}}
 
 
-.attire{position:relative;container-type:inline-size;border-radius:14px;overflow:hidden;box-shadow:0 22px 40px -28px rgba(70,25,35,.45)}
-.attire .on{position:absolute;left:10%;right:10%;top:35%;height:14%;display:grid;align-content:center;justify-items:center;text-align:center}
-.attire .on b{font:italic 400 6.6cqw/1.1 var(--disp);color:var(--wine)}
-.attire .on span{margin-top:.6cqw;font:400 3.8cqw/1.25 var(--sans);color:var(--soft)}
+.attire{position:relative;container-type:inline-size;border-radius:14px;overflow:hidden;background:#f9eada;box-shadow:0 22px 40px -28px rgba(70,25,35,.45)}
+.attire .a1,.attire .a2{background:url(/static/img/attire.webp) no-repeat;background-size:100% auto}
+.attire .a1{height:46.8cqw;background-position:0 0}
+.attire .mid{height:24cqw}
+.attire .a2{height:62.6cqw;background-position:0 100%}
+.attire .on{position:absolute;left:8%;right:8%;top:40cqw;height:31cqw;display:grid;align-content:center;justify-items:center;text-align:center}
+.attire .on b{font:italic 400 8cqw/1.1 var(--disp);color:var(--wine);margin-bottom:2.4cqw;letter-spacing:.01em}
+.attire .on .ln{font:400 4.3cqw/1.65 var(--disp);color:var(--ink);letter-spacing:.04em}
+.attire .on .fl{margin-top:2cqw;font:400 6.4cqw/1.2 var(--script);color:var(--wine)}
 .attire img{display:block;width:100%;height:auto}
 .code{text-align:center;margin-top:28px}
 .code h3{font:italic 400 30px/1.2 var(--disp);margin:0;color:var(--wine)}

@@ -27,4 +27,17 @@ class WeddingTest(unittest.TestCase):
         post(host,'/admin',action='rotate',guest=a[3:])
         self.assertEqual(guest.get(a).status_code,404)
         self.assertIn('$45.20',host.get('/admin').text)
+    def test_public_rsvp(self):
+        host,guest=app.test_client(),app.test_client()
+        guest.get('/')
+        with guest.session_transaction() as s: token=s['csrf']
+        self.assertEqual(guest.post('/',data={'csrf':token,'reply':'Coming','fullname':''}).status_code,400)
+        guest.post('/',data={'csrf':token,'reply':'Coming','fullname':'Nora Public','plus':'no','food':'None','music':'Golden'})
+        self.assertIn('celebrate with you',guest.get('/').text)
+        host.get('/admin')
+        with host.session_transaction() as s: t2=s['csrf']
+        page=host.post('/admin',data={'csrf':t2,'action':'login','password':'test-password-only'},follow_redirects=True)
+        self.assertIn('Nora Public',page.text)
+        self.assertIn('sarzmnd.pythonanywhere.com',page.text)
+        self.assertNotIn('Nora Public',guest.get('/').text)
 if __name__=='__main__': unittest.main()

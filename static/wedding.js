@@ -156,9 +156,9 @@ if (flow) {
     if (a === "close") closeFlow();
     if (a === "send") {
       b.disabled = true; b.textContent = "Sending…";
-      const f = new URLSearchParams({csrf: flow.dataset.csrf, action: "reply", reply: A.reply});
+      const f = new URLSearchParams({csrf: flow.dataset.csrf, action: "reply", reply: A.reply, fullname: A.fullname || ""});
       if (coming()) {
-        f.append("fullname", A.fullname || ""); f.append("plus", A.plus || "no");
+        f.append("plus", A.plus || "no");
         f.append("companion", pair() ? A.companion || "" : "");
         f.append("food", A.food || ""); f.append("food2", pair() ? A.food2 || "" : "");
         f.append("music", A.music || ""); f.append("music2", pair() ? A.music2 || "" : "");

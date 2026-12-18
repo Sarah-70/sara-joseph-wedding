@@ -11,7 +11,9 @@
 <div class="grid"><div><strong>{{people|length}} invitations</strong>
 {% for label,n in counts.items() %}<p>{{label}} · {{n}}<meter min="0" max="{{people|length or 1}}" value="{{n}}"></meter></p>{% endfor %}</div>
 <div><strong>${{'%.2f'|format(total)}} recorded</strong><p>{{donors}} of {{people|length}} guests with gifts<meter min="0" max="{{people|length or 1}}" value="{{donors}}"></meter></p><p>{{gifts|length}} gifts entered manually</p></div></div>
-<form method="post">{{form('add')}}<label>Add guests, one person per line<textarea required name="names"></textarea></label><button>Create invitation links</button></form>
+<h2>Share with guests</h2><p>Copy this message and send it to everyone. Each reply appears below under the name the guest types.</p>
+<textarea readonly aria-label="Message for guests" rows="4">{{share}}</textarea> <button type="button" class="copy">Copy message</button>
+<form method="post">{{form('add')}}<label>Optional: personal links, one person per line<textarea required name="names"></textarea></label><button>Create invitation links</button></form>
 <h2>Invitations</h2><p>Share each link only with its guest. Anyone with the link can edit that reply.</p>
 {% for p in people %}<details><summary>{{p.name}} · {{p.status}}</summary>{% if p.status=='Coming' %}
 <p>{{p.fullname or p.name}}<br>Dietary needs · {{p.food or '—'}}<br>Song · {{p.music or '—'}}</p>

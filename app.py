@@ -52,30 +52,40 @@ def privacy(r):
       'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'"})
     return r
 
-@app.route('/')
+@app.route('/',methods=['GET','POST'])
 @app.route('/i/<token>',methods=['GET','POST'])
 def home(token=None):
     guest=None
     if token:
         guest=g.db.execute('SELECT * FROM guests WHERE token=?',(token,)).fetchone()
         if not guest: abort(404)
-        if request.method=='POST':
-            reply=request.form.get('reply')
-            if reply not in ('Coming','Declined'): abort(400)
-            def answer(key):
-                return request.form.get(key,'').strip()[:300] if reply=='Coming' else ''
-            name=answer('fullname')
-            pair=answer('plus')=='yes'
-            companion=answer('companion') if pair else ''
-            if reply=='Coming' and (not name or answer('plus') not in ('yes','no') or (pair and not companion)):
-                abort(400)
-            g.db.execute('''UPDATE guests SET status=?,fullname=?,companion=?,food=?,food2=?,
-                music=?,music2=?,updated=CURRENT_TIMESTAMP WHERE token=?''',
-                (reply,name,companion,answer('food'),answer('food2') if pair else '',
-                 answer('music'),answer('music2') if pair else '',token))
-            g.db.commit()
-            return redirect(request.path+('#gifts' if reply=='Coming' else '#reply'))
-    return render_template('invite.html',w=info,day=date.fromisoformat(info.date),guest=guest,r=info.rsvp,photos=sorted(p.name for p in (root/'static/photos').glob('*') if p.suffix.lower() in ['.jpg','.jpeg','.webp','.png']))
+    if request.method=='POST':
+        reply=request.form.get('reply')
+        if reply not in ('Coming','Declined'): abort(400)
+        if not token:
+            # Public link: each reply becomes a new guest entry on the dashboard
+            if request.form.get('website'): abort(400)
+            invited=request.form.get('fullname','').strip()[:100]
+            if not invited: abort(400)
+            token=secrets.token_urlsafe(24)
+            g.db.execute('INSERT INTO guests(token,name) VALUES(?,?)',(token,invited))
+            session['thanks']=reply
+        def answer(key):
+            return request.form.get(key,'').strip()[:300] if reply=='Coming' else ''
+        name=answer('fullname')
+        pair=answer('plus')=='yes'
+        companion=answer('companion') if pair else ''
+        if reply=='Coming' and (not name or answer('plus') not in ('yes','no') or (pair and not companion)):
+            abort(400)
+        g.db.execute('''UPDATE guests SET status=?,fullname=?,companion=?,food=?,food2=?,
+            music=?,music2=?,updated=CURRENT_TIMESTAMP WHERE token=?''',
+            (reply,name,companion,answer('food'),answer('food2') if pair else '',
+             answer('music'),answer('music2') if pair else '',token))
+        g.db.commit()
+        return redirect(request.path+'#rsvp')
+    return render_template('invite.html',w=info,day=date.fromisoformat(info.date),guest=guest,r=info.rsvp,
+        thanks=session.pop('thanks',None) if not token else None,
+        photos=sorted(p.name for p in (root/'static/photos').glob('*') if p.suffix.lower() in ['.jpg','.jpeg','.webp','.png']))
 
 @app.route('/admin',methods=['GET','POST'])
 def admin():
@@ -118,7 +128,7 @@ def admin():
     guests=g.db.execute('SELECT * FROM guests ORDER BY name COLLATE NOCASE').fetchall()
     gifts=g.db.execute('SELECT * FROM gifts JOIN guests USING(token) ORDER BY id DESC').fetchall()
     counts={s:sum(p['status']==s for p in guests) for s in ('Coming','Declined','Pending')}
-    return render_template('admin.html',people=guests,gifts=gifts,counts=counts,
+    return render_template('admin.html',share=info.share_message+' '+info.site_url,people=guests,gifts=gifts,counts=counts,
         donors=len(set(x['token'] for x in gifts)),total=sum(x['cents'] for x in gifts)/100)
 
 if __name__=='__main__':

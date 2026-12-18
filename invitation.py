@@ -7,6 +7,11 @@ venue = "Rollins Mansion"
 address = "2801 Fleur Dr"
 city = "Des Moines, Iowa"
 
+# Your public web address (used for the link preview card)
+site_url = "https://sarzmnd.pythonanywhere.com"
+# Message you copy from /admin and send with the link
+share_message = "We would love for you to celebrate with us on June 27, 2027 at Rollins Mansion. Please open your invitation and RSVP here:"
+
 # Cover page
 invited = "You are invited to the wedding of"
 open_button = "Open invitation"
@@ -26,7 +31,7 @@ timeline = [
 
 # Dress code: shown in the space between the mansion and the guests
 attire_title = "Semi-Formal"
-attire_lines = ["Midi or maxi dresses · Suits or dress shirts", "Dress up and feel comfortable"]
+attire_lines = ["Midi or maxi dresses", "Suits or dress shirts", "Dress up and feel comfortable"]  # the last line is shown in script
 
 # Registry
 registry_url = ""  # Paste an https:// registry link between the quotes.
@@ -61,6 +66,5 @@ rsvp = dict(
     thanks="Thank you, {name}",
     accepted="We can't wait to celebrate with you on June 27!",
     declined="You will be missed, and we are grateful you let us know.",
-    private="Please use your personal invitation link to reply.",
     error="Your reply didn't go through. Please try again.",
 )
